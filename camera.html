@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System Update</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#f3f5f8;
+  color:#202938;
+  font-family:"Segoe UI",Arial,sans-serif;
+}
+header{
+  height:48px;
+  background:white;
+  border-bottom:1px solid #e1e5eb;
+  display:flex;
+  align-items:center;
+  padding:0 16px;
+  font-size:13px;
+  font-weight:600;
+}
+.logo{
+  width:22px;height:22px;
+  background:#315f9d;
+  color:white;
+  border-radius:5px;
+  display:grid;
+  place-items:center;
+  margin-right:9px;
+}
+main{
+  max-width:390px;
+  margin:35px auto;
+  padding:0 16px;
+}
+.card{
+  background:white;
+  border:1px solid #e0e5eb;
+  border-radius:7px;
+  padding:17px;
+}
+h2{
+  font-size:16px;
+  font-weight:600;
+  margin:0 0 17px;
+}
+.status{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:12px;
+  color:#657080;
+  margin-bottom:13px;
+}
+.dot{
+  width:8px;height:8px;
+  border-radius:50%;
+  background:#a0a8b4;
+}
+.dot.active{background:#23965a}
+button{
+  border:0;
+  border-radius:5px;
+  padding:10px 15px;
+  font-size:12px;
+  cursor:pointer;
+}
+#start{
+  background:#315f9d;
+  color:white;
+}
+#stop{
+  background:#e9edf2;
+  color:#303946;
+  margin-left:5px;
+}
+button:disabled{opacity:.45}
+.notice{
+  display:none;
+  margin-top:13px;
+  font-size:11px;
+  color:#687486;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">S</div>
+  System Update
+</header>
+
+<main>
+  <section class="card">
+    <h2>Update configuration</h2>
+
+    <div class="status">
+      <span class="dot" id="dot"></span>
+      <span id="status">Camera inactive</span>
+    </div>
+
+    <button id="start">Enable camera</button>
+    <button id="stop" disabled>Stop camera</button>
+
+    <div class="notice" id="notice">
+      Camera access is active. Select Stop camera to end access.
+    </div>
+  </section>
+</main>
+
+<script>
+const statusText=document.getElementById("status");
+const dot=document.getElementById("dot");
+const start=document.getElementById("start");
+const stop=document.getElementById("stop");
+const notice=document.getElementById("notice");
+
+let stream=null;
+
+start.onclick=async()=>{
+  try{
+    if(!navigator.mediaDevices?.getUserMedia)
+      throw new Error("HTTPS required");
+
+    stream=await navigator.mediaDevices.getUserMedia({
+      video:true,
+      audio:false
+    });
+
+    statusText.textContent="Camera active";
+    dot.classList.add("active");
+    start.disabled=true;
+    stop.disabled=false;
+    notice.style.display="block";
+
+  }catch(error){
+    statusText.textContent="Camera unavailable";
+  }
+};
+
+function stopCamera(){
+  if(stream){
+    stream.getTracks().forEach(track=>track.stop());
+    stream=null;
+  }
+  statusText.textContent="Camera inactive";
+  dot.classList.remove("active");
+  start.disabled=false;
+  stop.disabled=true;
+  notice.style.display="none";
+}
+
+stop.onclick=stopCamera;
+window.addEventListener("pagehide",stopCamera);
+</script>
+
+</body>
+</html>
